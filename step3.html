@@ -655,7 +655,7 @@
         shareXBtn.addEventListener('click', function(e) {
             e.preventDefault();
             const encodedTag = encodeURIComponent(hashtagName);
-            const shareUrl = `https://x.com{encodedTag}`;
+            const shareUrl = 'https://x.com' + '/intent/tweet?hashtags=' + encodedTag;
             window.open(shareUrl, '_blank', 'noopener,noreferrer');
         });
     }
