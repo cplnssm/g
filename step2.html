@@ -283,7 +283,7 @@
             <p>作成上限（10回）に達したため、これ以上作成できません。<br>また明日に楽しんでね！</p>
 
         <div class="guidelines-share">
-            みんなの【 <a href="https://x.com/search?q=%23%E3%82%AB%E3%83%97%E3%83%A9%E3%83%8E%E3%82%B9%E3%82%B9%E3%83%A1" target="_blank" rel="noopener noreferrer" class="hashtag">#カプラノススメ</a> 】を見てみる
+            みんなの【<a href="#" id="show_x_btn" class="hashtag"></a> 】を見てみる
         </div>
         <div class="btn-area btn-area-row">
             <button type="button" id="btn_top2">TOPに戻る</button>
@@ -467,6 +467,26 @@
     btnTop?.addEventListener('click', function() {
         window.location.href = 'index.html';
     });
+
+    // ==========================================
+    // X（旧Twitter）検索リンク設定
+    // ==========================================
+    const hashtagName = 'カプラノススメ';
+    const showXBtn = document.getElementById('show_x_btn');
+    
+    if (showXBtn) {
+        // 画面上の表示テキストに「#」をつけてセット
+        showXBtn.textContent = `#${hashtagName}`;
+    
+        // クリック時に日本語をURLエンコードしてXの検索画面を開く
+        showXBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const encodedTag = encodeURIComponent(hashtagName);
+            const shareUrl = 'https://x.com' + '/search?q=' + encodedTag;
+            window.open(shareUrl, '_blank', 'noopener,noreferrer');
+        });
+    }
+
 
     // XSS対策
     function escapeHtml(str) {
