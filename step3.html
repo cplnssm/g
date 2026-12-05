@@ -286,7 +286,8 @@
         <hr style="margin: 30px 0; border: 0; border-top: 1px solid #d0d7de;">
 
         <div class="guidelines-share">
-            出来上がったら【 <a href="https://x.com/intent/tweet?hashtags=%E3%82%AB%E3%83%97%E3%83%A9%E3%83%8E%E3%82%B9%E3%82%B9%E3%83%A1" target="_blank" rel="noopener noreferrer" class="hashtag">#カプラノススメ</a> 】でポストしてね！
+            出来上がったら【<a href="#" id="share_x_btn" class="hashtag"></a> 】でポストしてね！
+        </div>
         </div>
         <div class="btn-area btn-area-row">
             <button type="button" id="btn_another">別のオススメを作成する</button>
@@ -634,12 +635,30 @@
     });
 
     // ==========================================
-    // 6. 「TOPに戻る」ボタン
+    // 6. その他のボタンとかリンクとか
     // ==========================================
     document.getElementById('btn_top').addEventListener('click', function() {
         window.location.href = 'index.html';
     });
 
+    // ==========================================
+    // X（旧Twitter）シェアリンク設定
+    // ==========================================
+    const hashtagName = 'カプラノススメ';
+    const shareXBtn = document.getElementById('share_x_btn');
+    
+    if (shareXBtn) {
+        // 画面上の表示テキストに「#」をつけてセット
+        shareXBtn.textContent = `#${hashtagName}`;
+    
+        // クリック時に日本語をURLエンコードしてXの投稿画面を開く
+        shareXBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const encodedTag = encodeURIComponent(hashtagName);
+            const shareUrl = `https://x.com{encodedTag}`;
+            window.open(shareUrl, '_blank', 'noopener,noreferrer');
+        });
+    }
 
 
 </script>
