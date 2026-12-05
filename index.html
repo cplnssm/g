@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>カプラノススメ★ジェネレーター</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+
+        .main-title {
+            font-size: 1.6em;
+            color: #2b5b84;
+            border-bottom: 2px solid #d0d7de;
+            padding-bottom: 12px;
+            margin-bottom: 24px;
+            letter-spacing: 0.04em;
+        }
+
+        .guidelines-box {
+            margin: 0 auto 24px auto;
+            padding: 22px 24px;
+            background-color: #dceaf2; 
+            color: #555555;
+            border: 1px solid #d5d1e0;
+            border-left: 5px solid #2b5b84;
+            border-radius: 6px;
+            font-size: 0.92rem;
+            line-height: 1.7;
+        }
+
+        .guidelines-title {
+            margin: 0 0 12px 0;
+            font-size: 1.05rem;
+            font-weight: bold;
+            letter-spacing: 0.06em;
+            color: #2b5b84;
+            border-bottom: 1px solid #d5d1e0;
+            padding-bottom: 6px;
+        }
+
+        .guidelines-intro {
+            margin: 0 0 14px 0;
+        }
+
+        .guidelines-list {
+            margin: 0 0 18px 0;
+            padding-left: 1.25rem;
+        }
+
+        .guidelines-list > li {
+            margin-bottom: 0.7rem;
+        }
+
+        /* 利用範囲内のサブリスト用スタイル */
+        .guidelines-sublist {
+            margin: 0.4rem 0;
+            padding-left: 1.1rem;
+            list-style-type: none;
+        }
+
+        .guidelines-sublist li {
+            margin-bottom: 0.35rem;
+        }
+
+        .guidelines-sublist .sublist-note {
+            margin-top: 0.3rem;
+            font-size: 0.85em;
+            color: #991b2b;
+        }
+
+        /* OK・NGバッジ */
+        .tag-ok, .tag-ng {
+            display: inline-block;
+            padding: 1px 8px;
+            margin-right: 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            letter-spacing: 0.05em;
+            vertical-align: middle;
+        }
+
+        .tag-ok {
+            background-color: #2b5b84; 
+            color: #ffffff;            
+            border: 1px solid #2b5b84;
+        }
+
+        .tag-ng {
+            background-color: #c93b4b; 
+            color: #ffffff;            
+            border: 1px solid #c93b4b;
+        }
+
+        .guidelines-list a {
+            color: #2b5b84;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+        /* 同意ボタンの強調 */
+        #btn_agree {
+            padding: 14px 36px;
+            font-weight: bold;
+            letter-spacing: 0.05em;
+            box-shadow: 0 2px 6px rgba(43, 91, 132, 0.3);
+        }
+
+        /* 最下部の注意書きフッター */
+        .footer-disclaimer {
+            margin-top: 28px;
+            padding-top: 16px;
+            border-top: 1px solid #d0d7de;
+            font-size: 0.78rem;
+            line-height: 1.6;
+            color: #777777;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1 class="main-title">カプラノススメ★ジェネレーター</h1>
+
+    <section class="guidelines-box">
+        <h2 class="guidelines-title">GUIDELINES / ご利用にあたって</h2>
+        <p class="guidelines-intro">
+            とあるカプラクルーによる<strong>非公式ジェネレーター</strong>（公式・運営様とは無関係）です。
+        </p>
+
+        <ul class="guidelines-list">
+            <li><strong>プライバシー：</strong>画像処理は全てブラウザ内で完結。サーバーへの保存は一切なし！</li>
+            <li><strong>使用画像：</strong>参照した動画URLのサムネイルの画像のみ使用可能
+                <ul class="guidelines-sublist">
+                    <li class="sublist-note">※引用元YouTubeチャンネル名を必ず明記します（無断転載はNG）</li>
+                </ul>
+            </li>
+            <li>
+                <strong>利用範囲：</strong>
+                <ul class="guidelines-sublist">
+                    <li><span class="tag-ok">OK</span> SNSでのシェア、友達に紹介、個人でニヤニヤする</li>
+                    <li><span class="tag-ng">NG</span> グッズ化して販売、商用利用、ツールの自作発言</li>
+                    <li class="sublist-note">※公式「<a href="https://reject.jp/brandguidelines/" target="_blank" rel="noopener noreferrer">Fan work guidelines（二次創作ガイドライン）</a>」の範囲内でご利用下さい</li>
+                </ul>
+            </li>
+            <li><strong>禁止事項：</strong>誹謗中傷、公序良俗に反するネタ、公式ガイドラインに違反する使い方は絶対ダメ！</li>
+            <li><strong>免責事項：</strong>このツールを使って何かトラブルが起きても、当方は急に記憶を失うか「全部コメント欄が悪い」と他責モードに入ります。あくまで自己責任でご利用下さい。不具合や連絡は<a href="https://x.com/96hoshi__" target="_blank" rel="noopener noreferrer">コチラ</a>まで。</li>
+        </ul>
+
+    </section>
+
+    <div class="btn-area">
+        <button type="button" id="btn_agree">上記の利用規約に同意します</button>
+    </div>
+
+    <div class="footer-disclaimer">
+        ※当サイトは個人による非公式のファンツールです。公式および関係各社とは一切関係ありません。使用されているデータや名称の権利は、すべて各権利者様に帰属します。本サービスに関するお問い合わせを公式へ行うことは、固くお控えください。
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // セッション・カウント管理処理
+    // ==========================================
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('mode') !== null) {
+        sessionStorage.setItem('is_admin', 'false');
+    }
+
+    document.getElementById('btn_agree').addEventListener('click', function() {
+        // sessionStorageにp_ctが存在しない場合のみ初期値 '1' をセット
+        if (!sessionStorage.getItem('p_ct')) {
+            sessionStorage.setItem('p_ct', '1');
+        }
+        window.location.href = 'step2.html';
+    });
+</script>
+
+</body>
+</html>

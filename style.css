@@ -1,0 +1,101 @@
+/* style.css */
+body {
+    background-color: #1a1a1a; /* 黒に近いダークグレー */
+    color: #333333;            /* 基本文字色 */
+    font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    margin: 0;
+    padding: 40px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+}
+
+.container {
+    width: 92%;
+    max-width: 1100px;
+    min-width: 320px;
+    margin: 0 auto;
+    background-color: #f0f2f5; /* ペールライトグレー */
+    padding: 35px 40px;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    box-sizing: border-box;
+}
+
+h1, h2, h3 {
+    color: #2b6b94; /* 青の見出し */
+    margin-top: 0;
+}
+
+h1 {
+    font-size: 1.6em;
+    border-bottom: 2px solid #d0d7de;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+ul {
+    line-height: 1.8;
+    padding-left: 20px;
+}
+
+a {
+    color: #2b6b94; 
+    text-decoration: underline;
+}
+
+/* 彩度を抑えた赤太文字 */
+.prohibited-title, .prohibited-list {
+    color: #b84a4a;
+    font-weight: bold;
+}
+
+.prohibited-box {
+    background-color: #e6e8ec;
+    padding: 15px 20px;
+    border-radius: 6px;
+    margin: 20px 0;
+}
+
+.btn-area {
+    text-align: center;
+    margin-top: 30px;
+}
+
+button, input, textarea, select {
+    font-family: inherit;
+}
+
+button {
+    background-color: #2b6b94; 
+    color: #ffffff;
+    border: none;
+    padding: 12px 28px;
+    font-size: 1em;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+button:hover:not(:disabled) {
+    background-color: #1e4263;
+}
+
+/* グレーアウト（非活性）時のスタイル */
+button:disabled {
+    background-color: #cccccc;
+    color: #888888;
+    cursor: not-allowed;
+}
+
+input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0 20px 0;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+    color: #333333;
+    font-size: 1em;
+}
