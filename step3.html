@@ -123,6 +123,16 @@
         }
 
         /* スマホ用：長押し保存用の画像表示エリア */
+        #pc_save_area {
+            display: none;
+            margin: 20px 0 10px 0;
+            padding: 15px;
+            background-color: #f0f7ff;
+            border: 2px solid #065fd4;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
         #mobile_save_area {
             display: none;
             margin: 20px 0 10px 0;
@@ -305,6 +315,10 @@
     <!-- テンプレート描画部の下に「カプラノススメ画像を作成！（PNG画像）」ボタンを配置 -->
     <div class="btn-area">
         <button type="button" id="btn_create_image">カプラノススメを作成！（PNG画像）</button>
+    </div>
+    <!-- PC用：完了メッセージエリア -->
+    <div id="pc_save_area">
+        <p class="mobile-save-guide">画像のダウンロードが完了しました！</p>
     </div>
     <!-- スマホ用：作成された画像を長押し保存するための表示エリア -->
     <div id="mobile_save_area">
@@ -601,12 +615,16 @@
     btnCreateImage.addEventListener('click', function() {
         const isTitleEmpty = viewTitle.value.trim() === '';
         const isCommentEmpty = inputComment.value.trim() === '';
+        const mobileSaveArea = document.getElementById('mobile_save_area');
+        const pcSaveArea = document.getElementById('pc_save_area');
 
         // 一旦エラー表示をリセット
         errorTitle.style.display = 'none';
         viewTitle.classList.remove('input-error');
         errorComment.style.display = 'none';
         inputComment.classList.remove('input-error');
+        mobileSaveArea?.style.display = 'none';
+        pcSaveArea?.style.display = 'none';
 
         if (isTitleEmpty || isCommentEmpty) {
             if (isTitleEmpty) {
@@ -637,7 +655,6 @@
             if (isMobileOrTablet()) {
                 // 【スマホ・タブレットの場合】PNGのDataURLを生成して<img>に表示（長押し保存用）
                 const dataUrl = canvas.toDataURL('image/png');
-                const mobileSaveArea = document.getElementById('mobile_save_area');
                 const generatedImage = document.getElementById('generated_image');
 
                 generatedImage.src = dataUrl;
@@ -661,6 +678,7 @@
                     document.body.removeChild(link);
                     URL.revokeObjectURL(url);
                 }, 'image/png');
+                pcSaveArea.style.display = 'block';
             }
         } catch (e) {
             alert('画像の保存中にエラーが発生しました: ' + e.message);
