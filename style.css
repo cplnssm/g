@@ -99,3 +99,21 @@ input[type="text"] {
     color: #333333;
     font-size: 1em;
 }
+/* ==========================================
+   スマホ表示用（画面幅768px以下）
+   ========================================== */
+@media (max-width: 768px) {
+    body {
+        background-color: #f0f2f5; /* 背景全体をペールグレーに統一 */
+        padding: 0;                /* 外側の余白をなくす */
+        display: block;            /* flexを解除 */
+    }
+
+    .container {
+        width: 100%;               /* 幅を最大に */
+        min-width: 0;              /* 小さいスマホ画面対応 */
+        padding: 20px 16px;        /* スマホで見やすい内側余白に調整 */
+        border-radius: 0;          /* 画面端の角丸をなくす */
+        box-shadow: none;          /* 外枠の影を消して背景と一体化 */
+    }
+}
