@@ -169,6 +169,41 @@
             background-color: #0448a3;
         }
 
+
+        /* PC用：メッセージエリア */
+        #pc_save_area {
+            display: none;
+            margin: 20px 0 10px 0;
+            text-align: center;
+        }
+        
+        /* スマホ用：長押し保存用の画像表示エリア */
+        #mobile_save_area {
+            display: none;
+            margin: 20px 0 10px 0;
+            padding: 15px;
+            background-color: #f0f7ff;
+            border: 2px solid #065fd4;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .mobile-save-guide {
+            color: #065fd4;
+            font-weight: bold;
+            font-size: 0.95em;
+            margin: 0 0 12px 0;
+            line-height: 1.5;
+        }
+        #generated_image {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 6px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+            -webkit-touch-callout: default; /* iPhoneの長押しメニューを確実に有効化 */
+        }
+
+
         .guidelines-share {
             padding: 12px 16px;
             background-color: #ffffff;
@@ -180,16 +215,19 @@
         }
 
         .hashtag {
-            display: inline !important;
-            visibility: visible !important;
-            opacity: 1 !important;
-            color: #2b5b84 !important;
-            font-size: 1.05em !important;
-            text-decoration: underline !important;
+            display: inline ;
+            visibility: visible ;
+            opacity: 1 ;
+            color: #2b5b84 ;
+            font-size: 1.05em ;
+            text-decoration: underline ;
         }
         .hashtag:hover {
             opacity: 0.75;
         }
+
+
+
 
         /* ボタンエリアの横並び調整 */
         .btn-area-row {
@@ -316,7 +354,7 @@
         </div>
         <!-- 左下ピクトグラム選択 -->
         <div class="label-row">
-            <label>ジャンルアイコン（左下表示）</label>
+            <label>ジャンルアイコン</label>
         </div>
         <div class="icon-palette" id="icon_palette" role="radiogroup" aria-label="ジャンルアイコン選択"></div>
 
@@ -331,6 +369,17 @@
     <div class="btn-area">
         <button type="button" id="btn_create_image">カプラノススメを作成！（PNG画像）</button>
     </div>
+
+    <!-- PC用：完了メッセージエリア -->
+    <div id="pc_save_area">
+        <p class="mobile-save-guide">画像のダウンロードが完了しました！</p>
+    </div>
+    <!-- スマホ用：作成された画像を長押し保存するための表示エリア -->
+    <div id="mobile_save_area">
+        <p class="mobile-save-guide">📱 完成！下の画像を<strong>長押し</strong>して<br>「📸 写真に保存（追加）」を選んでね！</p>
+        <img id="generated_image" src="" alt="カプラノススメ完成画像">
+    </div>
+
 
     <!-- 最下部：正規遷移時のみ表示する「別のオススメを作成する」エリア -->
     <div id="another_area">
@@ -1076,15 +1125,27 @@
     // ==========================================
     // 4. 「カプラノススメ画像を作成！（PNG画像）」ボタン
     // ==========================================
-    btnCreateImage.addEventListener('click', function() {
+    // スマホ・タブレット判定（iPadOS 13以降のPCモード表示にも対応）
+    function isMobileOrTablet() {
+        const ua = navigator.userAgent;
+        const isMobileUA = /iPhone|iPad|iPod|Android/i.test(ua);
+        const isIPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+        return isMobileUA || isIPadOS;
+    }
+
+        btnCreateImage.addEventListener('click', function() {
         const isTitleEmpty = viewTitle.value.trim() === '';
         const isCommentEmpty = inputComment.value.trim() === '';
+        const mobileSaveArea = document.getElementById('mobile_save_area');
+        const pcSaveArea = document.getElementById('pc_save_area');
 
         // 一旦エラー表示をリセット
         errorTitle.style.display = 'none';
         viewTitle.classList.remove('input-error');
         errorComment.style.display = 'none';
         inputComment.classList.remove('input-error');
+        mobileSaveArea.style.display = 'none';
+        pcSaveArea.style.display = 'none';
 
         if (isTitleEmpty || isCommentEmpty) {
             if (isTitleEmpty) {
@@ -1112,20 +1173,34 @@
         const fileName = `カプラノススメ_${ts}.png`;
 
         try {
-            canvas.toBlob(function(blob) {
-                if (!blob) {
-                    alert('PNG画像の生成に失敗しました。');
-                    return;
-                }
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = fileName;
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                URL.revokeObjectURL(url);
-            }, 'image/png');
+            if (isMobileOrTablet()) {
+                // 【スマホ・タブレットの場合】PNGのDataURLを生成して<img>に表示（長押し保存用）
+                const dataUrl = canvas.toDataURL('image/png');
+                const generatedImage = document.getElementById('generated_image');
+
+                generatedImage.src = dataUrl;
+                mobileSaveArea.style.display = 'block';
+
+                // 表示された画像の位置までスムーズにスクロール
+                mobileSaveArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                // 【PCの場合】これまで通りPNGファイルを直接ダウンロード
+                canvas.toBlob(function(blob) {
+                    if (!blob) {
+                        alert('PNG画像の生成に失敗しました。');
+                        return;
+                    }
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = fileName;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+                }, 'image/png');
+                pcSaveArea.style.display = 'block';
+            }
         } catch (e) {
             alert('画像の保存中にエラーが発生しました: ' + e.message);
         }
