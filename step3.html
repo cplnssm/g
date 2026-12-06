@@ -148,12 +148,20 @@
             line-height: 1.1;
             white-space: nowrap;
         }
-        .icon-swatch:hover {
+
+        /* ホバー時（共通の button:hover の濃い青を上書き） */
+        .icon-swatch:hover:not(:disabled) {
+            background-color: #eef6fa;
             transform: scale(1.06);
         }
-        .icon-swatch.active {
-            box-shadow: 0 0 0 2.5px #2b5b84;
-            background-color: #f0f7ff;
+
+        /* 選択中（active） */
+        .icon-swatch.active,
+        .icon-swatch.active:hover:not(:disabled) {
+            background-color: #dceaf2;
+            border-color: #2b5b84;
+            box-shadow: 0 0 0 2px #2b5b84;
+            color: #1e4263;
             transform: scale(1.06);
         }
 
@@ -238,7 +246,7 @@
 
         <!-- タイトル（100文字以内） -->
         <div class="label-row">
-            <label for="view_title">タイトル<span class="required-mark">*</span>（編集可能）</label>
+            <label for="view_title">タイトル<span class="required-mark">*</span>（編集可能・改行不可）</label>
             <span class="char-count" id="title_count">0 / 100</span>
         </div>
         <input type="text" id="view_title" maxlength="100">
@@ -451,12 +459,51 @@
         // 3. テキスト描画
         ctx.textAlign = 'left';
 
-        // 動画タイトル
+        // 動画タイトル（文字数・行数に応じたサイズ自動調整＆縦中央揃え）
         if (viewTitle.value) {
             ctx.fillStyle = '#001f3f';
-            ctx.font = 'bold 26px "Noto Sans JP", "Osaka-Mono", "MS Gothic", monospace';
-            drawWrappedText(ctx, viewTitle.value, 134, 62, 878, 40, 3);
+            const titleMaxWidth = 878;
+            const boxTopY = 38;       // タイトル枠の上端Y座標
+            const boxHeight = 114;    // タイトル枠全体の高さ（3行分のエリア）
+
+            // 1. まず大きいフォントから試して、何行に収まるか判定する
+            const sizePresets = [
+                { fontSize: 38, lineHeight: 46, maxLines: 1 }, // 1行に収まるなら特大（38px）
+                { fontSize: 31, lineHeight: 38, maxLines: 2 }, // 2行に収まるなら大きめ（31px）
+                { fontSize: 26, lineHeight: 36, maxLines: 3 }  // それ以上は現行サイズ（26px・最大3行）
+            ];
+
+            let chosen = sizePresets[sizePresets.length - 1];
+            let wrappedLines = [];
+
+            for (const preset of sizePresets) {
+                ctx.font = `bold ${preset.fontSize}px "Noto Sans JP", "Osaka-Mono", "MS Gothic", monospace`;
+                const lines = getWrappedLines(ctx, viewTitle.value, titleMaxWidth);
+                if (lines.length <= preset.maxLines) {
+                    chosen = preset;
+                    wrappedLines = lines;
+                    break;
+                }
+                if (preset === sizePresets[sizePresets.length - 1]) {
+                    wrappedLines = lines.slice(0, preset.maxLines);
+                }
+            }
+
+            // 2. 確定したフォントサイズと行数から、縦中央揃えの開始Y座標を計算
+            ctx.font = `bold ${chosen.fontSize}px "Noto Sans JP", "Osaka-Mono", "MS Gothic", monospace`;
+            ctx.textBaseline = 'middle';
+
+            const totalTextHeight = wrappedLines.length * chosen.lineHeight;
+            const startY = boxTopY + (boxHeight - totalTextHeight) / 2 + (chosen.lineHeight / 2);
+
+            wrappedLines.forEach((lineText, index) => {
+                ctx.fillText(lineText, 134, startY + index * chosen.lineHeight);
+            });
+
+            // 他のテキスト描画に影響しないようベースラインを元に戻す
+            ctx.textBaseline = 'alphabetic';
         }
+
 
         // 4. 右下に「画像引用元：チャンネル名」を描画
         if (p_ch) {
@@ -497,14 +544,91 @@
             ctx.drawImage(tempCanvas, iconX, iconY);
         }
 
-        // 6. （最後に描画）説明・オススメコメント
+        // 6. （最後に描画）説明・オススメコメント（マジック以外はbold、マジックのみ標準ウェイト）
         if (inputComment.value) {
-            const selectedFont = document.querySelector('input[name="comment_font"]:checked')?.value || "'Noto Sans JP', monospace";
+            const checkedFontRadio = document.querySelector('input[name="comment_font"]:checked');
+            const selectedFont = checkedFontRadio?.value || "'Noto Sans JP', monospace";
+            const fontLabelText = checkedFontRadio?.parentElement?.textContent || '';
             const selectedColor = document.querySelector('#comment_color_palette .color-swatch.active')?.dataset.color || '#0056b3';
             ctx.fillStyle = selectedColor;
-            ctx.font = 'bold 20px ' + selectedFont + ', "Osaka-Mono", "MS Gothic", monospace';
-            drawWrappedText(ctx, inputComment.value, 68, 220, 450, 26, 16);
+
+            // マジック（Yusei Magic）以外は bold を付与
+            const isMagicFont = selectedFont.includes('Yusei Magic') || fontLabelText.includes('マジック');
+            const fontWeight = isMagicFont ? '' : 'bold ';
+
+            const commentMaxWidth = 450;
+            const boxTopY = 205;      // 縦中央揃え時の枠上端Y座標
+            const boxHeight = 416;    // 縦中央揃え時の枠高さ（26px × 16行分）
+            const topAlignedY = 220;  // 上詰め基準Y座標
+
+            // 大きいフォントから順に試して、枠内の行数に収まるサイズを選ぶ
+            const commentPresets = [
+                { fontSize: 30, lineHeight: 38, maxLines: 5 },  // 少なめ（5行以内）なら大きく（30px）
+                { fontSize: 26, lineHeight: 33, maxLines: 9 },  // やや短め（9行以内）なら大きめ（26px）
+                { fontSize: 23, lineHeight: 29, maxLines: 13 }, // 中くらい（13行以内）なら少し大きめ（23px）
+                { fontSize: 20, lineHeight: 26, maxLines: 16 }  // 長文は現行サイズ（20px・最大16行）
+            ];
+
+            let chosen = commentPresets[commentPresets.length - 1];
+            let wrappedLines = [];
+
+            for (const preset of commentPresets) {
+                ctx.font = `${fontWeight}${preset.fontSize}px ${selectedFont}, "Osaka-Mono", "MS Gothic", monospace`;
+                const lines = getWrappedLines(ctx, inputComment.value, commentMaxWidth);
+                if (lines.length <= preset.maxLines) {
+                    chosen = preset;
+                    wrappedLines = lines;
+                    break;
+                }
+                if (preset === commentPresets[commentPresets.length - 1]) {
+                    wrappedLines = lines.slice(0, preset.maxLines);
+                }
+            }
+
+            ctx.font = `${fontWeight}${chosen.fontSize}px ${selectedFont}, "Osaka-Mono", "MS Gothic", monospace`;
+            const len = inputComment.value.length;
+
+            // フォント別の「-4px」適用上限文字数を判定（標準: 250 / ゴシック・手書き風: 253 / マジック: 280）
+            let maxOffsetLen = 250;
+            if (isMagicFont) {
+                maxOffsetLen = 280;
+            } else if (
+                selectedFont.includes('Noto Sans JP') ||
+                selectedFont.includes('Zen Kurenaido') ||
+                fontLabelText.includes('ゴシック') ||
+                fontLabelText.includes('手書き')
+            ) {
+                if (!selectedFont.includes('M PLUS Rounded') && !fontLabelText.includes('丸ゴシック')) {
+                    maxOffsetLen = 253;
+                }
+            }
+
+            if (len <= 180) {
+                // 180文字以内：現在の中央表示位置から「－1行分」上へ調整
+                ctx.textBaseline = 'middle';
+                const totalTextHeight = wrappedLines.length * chosen.lineHeight;
+                const baseStartY = boxTopY + (boxHeight - totalTextHeight) / 2 + (chosen.lineHeight / 2);
+                const startY = baseStartY - chosen.lineHeight;
+
+                wrappedLines.forEach((lineText, index) => {
+                    ctx.fillText(lineText, 68, startY + index * chosen.lineHeight);
+                });
+                ctx.textBaseline = 'alphabetic';
+            } else {
+                // 181文字〜maxOffsetLen（250 / 253 / 280）までは「－4px」、それ以上は「0px」
+                const offsetY = (len <= maxOffsetLen) ? -4 : 0;
+                ctx.textBaseline = 'alphabetic';
+
+                wrappedLines.forEach((lineText, index) => {
+                    ctx.fillText(lineText, 68, (topAlignedY + offsetY) + index * chosen.lineHeight);
+                });
+            }
         }
+
+
+
+
+
     }
 
     function drawWrappedText(context, text, x, y, maxWidth, lineHeight, maxLines) {
@@ -536,21 +660,57 @@
             if (lineCount >= maxLines) return;
         }
     }
+
+    // テキストを指定幅で折り返した「行の配列」として取得する関数
+    function getWrappedLines(context, text, maxWidth) {
+        const paragraphs = text.split('\n');
+        const resultLines = [];
+
+        for (let p = 0; p < paragraphs.length; p++) {
+            const chars = paragraphs[p].split('');
+            let line = '';
+
+            for (let i = 0; i < chars.length; i++) {
+                const testLine = line + chars[i];
+                if (context.measureText(testLine).width > maxWidth && i > 0) {
+                    resultLines.push(line);
+                    line = chars[i];
+                } else {
+                    line = testLine;
+                }
+            }
+            resultLines.push(line);
+        }
+        return resultLines;
+    }
+
+
+
+
+
     // 初期背景の読み込みと、全Webフォントの事前読み込み（プリロード）
     const checkedRadio = document.querySelector('input[name="bg_template"]:checked');
     if (checkedRadio) {
         loadBackground(checkedRadio.value);
     }
 
-    const fontList = [
-        'bold 26px "Noto Sans JP"',
-        'bold 20px "Noto Sans JP"',
-        'bold 12px "Noto Sans JP"',
-        'bold 20px "M PLUS Rounded 1c"',
-        'bold 20px "Shippori Mincho"',
-        '20px "Zen Kurenaido"',
-        '20px "Yusei Magic"'
+    // 使う可能性のある全フォント・全サイズを最初にすべて読み込んでおく
+    const targetFonts = [
+        '"Noto Sans JP"',
+        '"M PLUS Rounded 1c"',
+        '"Shippori Mincho"',
+        '"Zen Kurenaido"',
+        '"Yusei Magic"'
     ];
+    const targetSizes = ['38px', '31px', '30px', '26px', '23px', '20px', '12px'];
+    const fontList = [];
+
+    targetFonts.forEach(font => {
+        targetSizes.forEach(size => {
+            fontList.push(`bold ${size} ${font}`);
+            fontList.push(`${size} ${font}`);
+        });
+    });
 
     Promise.all(fontList.map(font => document.fonts.load(font)))
         .then(() => {
@@ -569,9 +729,11 @@
 
     document.querySelectorAll('input[name="comment_font"]').forEach(radio => {
         radio.addEventListener('change', function() {
-            document.fonts.load('22px ' + this.value).then(() => {
-                renderCanvas();
-            });
+            const sizes = ['30px', '26px', '23px', '20px'];
+            Promise.all(sizes.map(s => document.fonts.load(`${s} ${this.value}`)))
+                .then(() => {
+                    renderCanvas();
+                });
         });
     });
 
@@ -632,8 +794,10 @@
         { id: 'fighting',   label: '格ゲー' },
         { id: 'tournament', label: '大会' },
         { id: 'chat',       label: '雑談' },
-        { id: 'horror',     label: 'ホラー' }
-    ];
+        { id: 'horror',     label: 'ホラー' },
+        { id: 'tyranno',    label: 'ティラノ' } 
+   ];
+
 
     let selectedIconId = 'none';
     const iconPalette = document.getElementById('icon_palette');
@@ -683,30 +847,71 @@
             }
 
             case 'collab': {
-                targetCtx.lineWidth = 6;
+                // 3. コラボ（左奥：口開きスマイル、右手前：ベタ塗りスマイル＋右上ミニ王冠）
+
+                // 1. 左奥のスマイル（線画＋口開き笑顔）
+                targetCtx.lineWidth = 6.5;
                 targetCtx.beginPath();
-                targetCtx.ellipse(64, 38, 26, 20, 0, 0, Math.PI * 2);
+                targetCtx.arc(38, 44, 26, 0, Math.PI * 2);
                 targetCtx.stroke();
+
+                // 左奥の丸目（●）
                 targetCtx.beginPath();
-                targetCtx.moveTo(76, 54);
-                targetCtx.lineTo(86, 66);
-                targetCtx.lineTo(66, 57);
+                targetCtx.arc(29, 37, 3.6, 0, Math.PI * 2);
+                targetCtx.arc(47, 37, 3.6, 0, Math.PI * 2);
                 targetCtx.fill();
 
+                // 左奥の口開き笑顔（D字型の線画）
+                targetCtx.lineWidth = 4.2;
+                targetCtx.beginPath();
+                targetCtx.moveTo(26, 47);
+                targetCtx.lineTo(50, 47);
+                targetCtx.arc(38, 47, 12, 0, Math.PI, false);
+                targetCtx.closePath();
+                targetCtx.stroke();
+
+                // 2. 右上のミニ王冠（少し右に傾けて配置）
+                targetCtx.save();
+                targetCtx.translate(77, 23);
+                targetCtx.rotate(22 * Math.PI / 180);
+                targetCtx.beginPath();
+                targetCtx.moveTo(-11, 7);   // 左下
+                targetCtx.lineTo(-13, -6);  // 左の山
+                targetCtx.lineTo(-5, 0);    // 左の谷
+                targetCtx.lineTo(0, -9);    // 中央の山
+                targetCtx.lineTo(5, 0);     // 右の谷
+                targetCtx.lineTo(13, -6);   // 右の山
+                targetCtx.lineTo(11, 7);    // 右下
+                targetCtx.closePath();
+                targetCtx.fill();
+                targetCtx.restore();
+
+                // 3. 右手前のスマイルと重なる部分を透明抜き（白いフチを作る）
                 targetCtx.globalCompositeOperation = 'destination-out';
                 targetCtx.beginPath();
-                targetCtx.ellipse(38, 58, 30, 23, 0, 0, Math.PI * 2);
+                targetCtx.arc(63, 65, 30, 0, Math.PI * 2);
                 targetCtx.fill();
 
+                // 4. 右手前のスマイル（ベタ塗り円）
                 targetCtx.globalCompositeOperation = 'source-over';
                 targetCtx.beginPath();
-                targetCtx.ellipse(38, 58, 26, 19, 0, 0, Math.PI * 2);
+                targetCtx.arc(63, 65, 25, 0, Math.PI * 2);
                 targetCtx.fill();
+
+                // 5. 右手前の丸目とニッコリ口（透明抜き）
+                targetCtx.globalCompositeOperation = 'destination-out';
+                // 左目・右目
                 targetCtx.beginPath();
-                targetCtx.moveTo(24, 73);
-                targetCtx.lineTo(14, 86);
-                targetCtx.lineTo(35, 76);
+                targetCtx.arc(54, 58, 3.5, 0, Math.PI * 2);
+                targetCtx.arc(72, 58, 3.5, 0, Math.PI * 2);
                 targetCtx.fill();
+
+                // ニッコリ口（カーブ線）
+                targetCtx.lineWidth = 4.5;
+                targetCtx.beginPath();
+                targetCtx.arc(63, 66, 11, 0.15 * Math.PI, 0.85 * Math.PI);
+                targetCtx.stroke();
+
                 break;
             }
 
@@ -857,30 +1062,92 @@
                 break;
             }
             case 'tournament': {
+                // 6. 大会（星抜きカップ＋角型ハンドル＋プレート付き台座）
+
+                // 1. カップ本体（上端は角丸、下に向かって絞られるシルエット）
                 targetCtx.beginPath();
-                targetCtx.moveTo(28, 16);
-                targetCtx.lineTo(72, 16);
-                targetCtx.quadraticCurveTo(70, 56, 50, 58);
-                targetCtx.quadraticCurveTo(30, 56, 28, 16);
+                targetCtx.moveTo(27, 10);
+                targetCtx.lineTo(73, 10);
+                targetCtx.quadraticCurveTo(76, 10, 76, 13);
+                targetCtx.bezierCurveTo(76, 40, 65, 53, 50, 56);
+                targetCtx.bezierCurveTo(35, 53, 24, 40, 24, 13);
+                targetCtx.quadraticCurveTo(24, 10, 27, 10);
+                targetCtx.closePath();
                 targetCtx.fill();
 
-                targetCtx.lineWidth = 6;
+                // 2. 左右の持ち手（上側が水平に張り出し、斜めにカップへ戻るハンドル）
+                targetCtx.lineWidth = 5.5;
+                targetCtx.lineJoin = 'round';
+                targetCtx.lineCap = 'round';
+
+                // 左ハンドル
                 targetCtx.beginPath();
-                targetCtx.moveTo(29, 22);
-                targetCtx.quadraticCurveTo(12, 22, 14, 38);
-                targetCtx.quadraticCurveTo(16, 48, 32, 46);
+                targetCtx.moveTo(25, 16);
+                targetCtx.lineTo(13, 16);
+                targetCtx.quadraticCurveTo(10, 16, 11, 20);
+                targetCtx.lineTo(14, 31);
+                targetCtx.quadraticCurveTo(15, 34, 19, 36);
+                targetCtx.lineTo(30, 41);
                 targetCtx.stroke();
 
+                // 右ハンドル
                 targetCtx.beginPath();
-                targetCtx.moveTo(71, 22);
-                targetCtx.quadraticCurveTo(88, 22, 86, 38);
-                targetCtx.quadraticCurveTo(84, 48, 68, 46);
+                targetCtx.moveTo(75, 16);
+                targetCtx.lineTo(87, 16);
+                targetCtx.quadraticCurveTo(90, 16, 89, 20);
+                targetCtx.lineTo(86, 31);
+                targetCtx.quadraticCurveTo(85, 34, 81, 36);
+                targetCtx.lineTo(70, 41);
                 targetCtx.stroke();
 
-                targetCtx.fillRect(45, 56, 10, 18);
+                // 3. 支柱（ステム）と台座上の細いステップ
+                targetCtx.fillRect(45.5, 54, 9, 15);
+
+                // 台座上の薄い広がりパーツ
                 targetCtx.beginPath();
-                targetCtx.roundRect(30, 74, 40, 12, 4);
+                targetCtx.moveTo(35, 72);
+                targetCtx.lineTo(45.5, 68);
+                targetCtx.lineTo(54.5, 68);
+                targetCtx.lineTo(65, 72);
+                targetCtx.quadraticCurveTo(67, 73, 65, 74);
+                targetCtx.lineTo(35, 74);
+                targetCtx.quadraticCurveTo(33, 73, 35, 72);
+                targetCtx.closePath();
                 targetCtx.fill();
+
+                // 4. 下部の角丸長方形の台座
+                targetCtx.beginPath();
+                targetCtx.roundRect(30, 77, 40, 17, 3);
+                targetCtx.fill();
+
+                // 5. 透明抜き（カップ中央の星＋台座中央の横長プレート）
+                targetCtx.globalCompositeOperation = 'destination-out';
+
+                // カップ中央の五芒星（★）
+                const starCx = 50;
+                const starCy = 30;
+                const outerR = 13.5;
+                const innerR = 5.4;
+                targetCtx.beginPath();
+                for (let i = 0; i < 10; i++) {
+                    const angle = -Math.PI / 2 + (i * Math.PI) / 5;
+                    const r = i % 2 === 0 ? outerR : innerR;
+                    const sx = starCx + Math.cos(angle) * r;
+                    const sy = starCy + Math.sin(angle) * r;
+                    if (i === 0) {
+                        targetCtx.moveTo(sx, sy);
+                    } else {
+                        targetCtx.lineTo(sx, sy);
+                    }
+                }
+                targetCtx.closePath();
+                targetCtx.fill();
+
+                // 台座中央の横長プレート抜き
+                targetCtx.beginPath();
+                targetCtx.roundRect(41, 84, 18, 3.5, 1.75);
+                targetCtx.fill();
+
                 break;
             }
 
@@ -955,6 +1222,105 @@
 
                 break;
             }
+            case 'tyranno': {
+                // 9. ティラノ
+
+                // 1. ベースの顔シルエット
+                targetCtx.beginPath();
+                targetCtx.moveTo(50, 18);
+                targetCtx.bezierCurveTo(68, 18, 93, 33, 94, 46);
+                targetCtx.bezierCurveTo(95, 62, 79, 73, 50, 69);
+                targetCtx.bezierCurveTo(21, 73, 5, 62, 6, 46);
+                targetCtx.bezierCurveTo(7, 33, 32, 18, 50, 18);
+                targetCtx.closePath();
+                targetCtx.fill();
+
+                // 2. 左右の目（透明抜き）
+                targetCtx.globalCompositeOperation = 'destination-out';
+                targetCtx.lineCap = 'round';
+
+                [35, 65].forEach(ex => {
+                    targetCtx.lineWidth = 3.0;
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(ex, 29.5);
+                    targetCtx.lineTo(ex, 49.5);
+                    targetCtx.stroke();
+
+                    targetCtx.lineWidth = 3.0;
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(ex - 8.5, 39.5);
+                    targetCtx.lineTo(ex + 8.5, 39.5);
+                    targetCtx.stroke();
+
+                    targetCtx.beginPath();
+                    targetCtx.ellipse(ex, 40.5, 4.8, 6.8, 0, 0, Math.PI * 2);
+                    targetCtx.fill();
+                });
+
+                // 3. 目の中のハイライト
+                targetCtx.globalCompositeOperation = 'source-over';
+                [35, 65].forEach(ex => {
+                    targetCtx.beginPath();
+                    targetCtx.arc(ex, 38.0, 2.5, 0, Math.PI * 2);
+                    targetCtx.fill();
+                });
+
+                // 4. くちばし外周の境界フチ
+                targetCtx.globalCompositeOperation = 'destination-out';
+                targetCtx.lineJoin = 'round';
+                targetCtx.lineWidth = 4.6;
+
+                function traceBeakOuterPath(ctx) {
+                    ctx.beginPath();
+                    ctx.moveTo(50, 46.0);
+                    ctx.lineTo(81.0, 54.0);
+                    ctx.quadraticCurveTo(63.0, 56.5, 58.8, 61.0);
+                    ctx.quadraticCurveTo(59.6, 71.0, 69.8, 83.2);
+                    ctx.quadraticCurveTo(71.2, 85.2, 68.5, 87.0);
+                    ctx.lineTo(50, 96.0);
+                    ctx.lineTo(31.5, 87.0);
+                    ctx.quadraticCurveTo(28.8, 85.2, 30.2, 83.2);
+                    ctx.quadraticCurveTo(40.4, 71.0, 41.2, 61.0);
+                    ctx.quadraticCurveTo(37.0, 56.5, 19.0, 54.0);
+                    ctx.closePath();
+                }
+
+                traceBeakOuterPath(targetCtx);
+                targetCtx.stroke();
+                targetCtx.fill();
+
+                // 5. くちばし本体を塗りつぶしで描画
+                targetCtx.globalCompositeOperation = 'source-over';
+                traceBeakOuterPath(targetCtx);
+                targetCtx.fill();
+
+                // 6. くちばし中央の鼻筋パーツを透明抜き
+                targetCtx.globalCompositeOperation = 'destination-out';
+                targetCtx.lineJoin = 'miter';
+                targetCtx.beginPath();
+                targetCtx.moveTo(50, 44.0);
+                targetCtx.lineTo(61.0, 48.8);
+                targetCtx.lineTo(53.0, 58.0);
+                // 縦軸を通って下のひし形◆へ
+                targetCtx.lineTo(53.5, 71.0);
+                targetCtx.lineTo(61.2, 83.5);
+                targetCtx.lineTo(50, 94.2);
+                targetCtx.lineTo(38.8, 83.5);
+                targetCtx.lineTo(46.5, 71.0);
+                // 縦軸を通って上のひし形へ戻る
+                targetCtx.lineTo(47.0, 58.0);
+                targetCtx.lineTo(39.0, 48.8);
+                targetCtx.closePath();
+                targetCtx.fill();
+                break;
+            }
+
+
+
+
+
+
+
         }
 
         targetCtx.restore();
