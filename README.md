@@ -19,7 +19,7 @@
 1. `index.html` をブラウザで開きます。
 2. 画面の案内に沿って操作します。
 
-## 公開URL（必要な場合）
+## ジェネレータURL
 - [https://github.io](https://cplnssm.github.io/g/)
 
 ## 注意点・メモ
