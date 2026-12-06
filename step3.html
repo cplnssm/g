@@ -53,8 +53,11 @@
             font-weight: bold;
         }
 
-        /* 「サムネ反映」ボタンエリア */
+        /* 「サムネ反映」「タイトル初期化」ボタンエリア */
         .thumb-btn-area {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
             margin: -10px 0 20px 0;
         }
         #btn_reflect_thumb:not(:disabled) {
@@ -65,6 +68,17 @@
         #btn_reflect_thumb:hover:not(:disabled) {
             background-color: #365063;
         }
+
+        /* 「タイトル初期化」ボタン（サブボタン風） */
+        #btn_reset_title:not(:disabled) {
+            background-color: #6c757d;
+            padding: 9px 18px;
+            font-size: 0.95em;
+        }
+        #btn_reset_title:hover:not(:disabled) {
+            background-color: #545b62;
+        }
+
 
         /* エラー時の赤文字メッセージ */
         .field-error {
@@ -219,6 +233,11 @@
             display: block;
         }
 
+        #view_title {
+            color: #333333;
+            resize: none;
+        }
+
         /* スマホ表示時：タイトルとオススメ理由の入力エリア確保 */
         @media (max-width: 768px) {
             #view_title {
@@ -257,16 +276,17 @@
 
         <!-- タイトル（100文字以内） -->
         <div class="label-row">
-            <label for="view_title">タイトル<span class="required-mark">*</span>（編集可能・改行不可）</label>
+            <label for="view_title">タイトル<span class="required-mark">*</span>（編集可能・空白や改行不可）</label>
             <span class="char-count" id="title_count">0 / 100</span>
         </div>
-        <input type="text" id="view_title" maxlength="100">
+        <textarea id="view_title" rows="3" maxlength="100" placeholder="動画タイトルを入力"></textarea>
         <p id="error_title" class="field-error">※タイトルを入力してください</p>
 
         <!-- サムネ反映ボタン -->
         <input type="file" id="input_thumb_file" accept="image/*" style="display: none;">
         <div class="thumb-btn-area">
             <button type="button" id="btn_reflect_thumb">保存したサムネ画像を選択して反映</button>
+            <button type="button" id="btn_reset_title">タイトル初期化</button>
         </div>
 
         <!-- オススメ理由（300文字以内） -->
@@ -382,12 +402,15 @@
     const inputComment = document.getElementById('input_comment');
     const titleCount = document.getElementById('title_count');
     const commentCount = document.getElementById('comment_count');
+    const btnResetTitle = document.getElementById('btn_reset_title');
 
     let p_ch = '';
     let p_ct = 1;
+    let initialTitle = ''; // 遷移時の元のタイトルを保持する変数
 
     if (!isAdmin && !isFromStep2) {
         btnReflectThumb.disabled = true;
+        btnResetTitle.disabled = true;
         btnCreateImage.disabled = true;
         document.getElementById('warning_msg').style.display = 'block';
         document.getElementById('btn_another').disabled = true;
@@ -396,9 +419,11 @@
         p_ch = sessionStorage.getItem('p_ch') || '';
         p_ct = parseInt(sessionStorage.getItem('p_ct') || '1', 10);
 
-        viewTitle.value = p_title.slice(0, 100);
+        initialTitle = p_title.slice(0, 100);
+        viewTitle.value = initialTitle;
         sessionStorage.removeItem('from_step2');
     }
+
 
     function updateCounters() {
         titleCount.textContent = viewTitle.value.length + ' / 100';
@@ -752,6 +777,11 @@
     const errorComment = document.getElementById('error_comment');
 
     viewTitle.addEventListener('input', () => {
+        // 改行コード（Enterや改行入りペースト）だけを削除し、スペースはそのまま残す
+        if (/[\r\n]/.test(viewTitle.value)) {
+            viewTitle.value = viewTitle.value.replace(/[\r\n]+/g, '');
+        }
+
         if (viewTitle.value.trim() !== '') {
             errorTitle.style.display = 'none';
             viewTitle.classList.remove('input-error');
@@ -759,6 +789,7 @@
         updateCounters();
         renderCanvas();
     });
+
 
     inputComment.addEventListener('input', () => {
         if (inputComment.value.trim() !== '') {
@@ -776,6 +807,17 @@
 
     btnReflectThumb.addEventListener('click', function() {
         inputThumbFile.click();
+    });
+
+    // 「タイトル初期化」ボタン押下時の処理
+    btnResetTitle.addEventListener('click', function() {
+        viewTitle.value = initialTitle;
+        if (viewTitle.value.trim() !== '') {
+            errorTitle.style.display = 'none';
+            viewTitle.classList.remove('input-error');
+        }
+        updateCounters();
+        renderCanvas();
     });
 
     inputThumbFile.addEventListener('change', function(e) {
