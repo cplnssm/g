@@ -35,6 +35,15 @@ h1 {
     margin-bottom: 20px;
 }
 
+.main-title {
+    font-size: 1.6em;
+    color: #2b5b84;
+    border-bottom: 2px solid #d0d7de;
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+    letter-spacing: 0.04em;
+}
+
 ul {
     line-height: 1.8;
     padding-left: 20px;
@@ -58,9 +67,20 @@ a {
     margin: 20px 0;
 }
 
+/* ==========================================
+   ボタン・フォーム共通スタイル
+   ========================================== */
 .btn-area {
     text-align: center;
     margin-top: 30px;
+}
+
+.btn-area-row {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 30px;
+    flex-wrap: wrap;
 }
 
 button, input, textarea, select {
@@ -89,7 +109,27 @@ button:disabled {
     cursor: not-allowed;
 }
 
-input[type="text"] {
+/* 強調アクセントボタン（次へ進む・画像作成） */
+#btn_next:not(:disabled),
+#btn_create_image:not(:disabled) {
+    background-color: #065fd4;
+}
+#btn_next:hover:not(:disabled),
+#btn_create_image:hover:not(:disabled) {
+    background-color: #0448a3;
+}
+
+/* 同意・TOPへ戻るなどの強調ボタン */
+#btn_agree,
+#btn_top {
+    padding: 14px 36px;
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    box-shadow: 0 2px 6px rgba(43, 91, 132, 0.3);
+}
+
+input[type="text"],
+textarea {
     width: 100%;
     padding: 10px;
     margin: 8px 0 20px 0;
@@ -99,6 +139,129 @@ input[type="text"] {
     color: #333333;
     font-size: 1em;
 }
+
+textarea {
+    color: #666666;
+    resize: vertical;
+}
+
+/* ==========================================
+   ガイドライン・シェア・フッター（共通パーツ）
+   ========================================== */
+.guidelines-box {
+    margin: 0 auto 24px auto;
+    padding: 22px 24px;
+    background-color: #dceaf2; 
+    color: #555555;
+    border: 1px solid #d5d1e0;
+    border-left: 5px solid #2b5b84;
+    border-radius: 6px;
+    font-size: 0.92rem;
+    line-height: 1.7;
+}
+
+.guidelines-title {
+    margin: 0 0 12px 0;
+    font-size: 1.05rem;
+    font-weight: bold;
+    letter-spacing: 0.06em;
+    color: #2b5b84;
+    border-bottom: 1px solid #d5d1e0;
+    padding-bottom: 6px;
+}
+
+.guidelines-intro {
+    margin: 0 0 14px 0;
+}
+
+.guidelines-list {
+    margin: 0 0 18px 0;
+    padding-left: 1.25rem;
+}
+
+.guidelines-list > li {
+    margin-bottom: 0.7rem;
+}
+
+.guidelines-sublist {
+    margin: 0.4rem 0;
+    padding-left: 1.1rem;
+    list-style-type: none;
+}
+
+.guidelines-sublist li {
+    margin-bottom: 0.35rem;
+}
+
+.guidelines-sublist .sublist-note {
+    margin-top: 0.3rem;
+    font-size: 0.85em;
+    color: #991b2b;
+}
+
+.tag-ok, .tag-ng {
+    display: inline-block;
+    padding: 1px 8px;
+    margin-right: 6px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    letter-spacing: 0.05em;
+    vertical-align: middle;
+}
+
+.tag-ok {
+    background-color: #2b5b84; 
+    color: #ffffff;            
+    border: 1px solid #2b5b84;
+}
+
+.tag-ng {
+    background-color: #c93b4b; 
+    color: #ffffff;            
+    border: 1px solid #c93b4b;
+}
+
+.guidelines-list a {
+    color: #2b5b84;
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+.guidelines-share {
+    padding: 12px 16px;
+    background-color: #ffffff;
+    border: 1px solid #d5d1e0;
+    border-radius: 6px;
+    text-align: center;
+    font-weight: bold;
+    color: #555555;
+}
+
+.hashtag {
+    display: inline;
+    visibility: visible;
+    opacity: 1;
+    color: #2b5b84;
+    font-size: 1.05em;
+    text-decoration: underline;
+    transition: opacity 0.2s ease;
+}
+
+.hashtag:hover {
+    opacity: 0.75;
+}
+
+.footer-disclaimer {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid #d0d7de;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    color: #777777;
+    text-align: left;
+}
+
 /* ==========================================
    スマホ表示用（画面幅768px以下）
    ========================================== */

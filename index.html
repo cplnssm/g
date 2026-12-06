@@ -5,118 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>カプラノススメ★ジェネレーター はじめに</title>
     <link rel="stylesheet" href="style.css">
-    <style>
-
-        .main-title {
-            font-size: 1.6em;
-            color: #2b5b84;
-            border-bottom: 2px solid #d0d7de;
-            padding-bottom: 12px;
-            margin-bottom: 24px;
-            letter-spacing: 0.04em;
-        }
-
-        .guidelines-box {
-            margin: 0 auto 24px auto;
-            padding: 22px 24px;
-            background-color: #dceaf2; 
-            color: #555555;
-            border: 1px solid #d5d1e0;
-            border-left: 5px solid #2b5b84;
-            border-radius: 6px;
-            font-size: 0.92rem;
-            line-height: 1.7;
-        }
-
-        .guidelines-title {
-            margin: 0 0 12px 0;
-            font-size: 1.05rem;
-            font-weight: bold;
-            letter-spacing: 0.06em;
-            color: #2b5b84;
-            border-bottom: 1px solid #d5d1e0;
-            padding-bottom: 6px;
-        }
-
-        .guidelines-intro {
-            margin: 0 0 14px 0;
-        }
-
-        .guidelines-list {
-            margin: 0 0 18px 0;
-            padding-left: 1.25rem;
-        }
-
-        .guidelines-list > li {
-            margin-bottom: 0.7rem;
-        }
-
-        /* 利用範囲内のサブリスト用スタイル */
-        .guidelines-sublist {
-            margin: 0.4rem 0;
-            padding-left: 1.1rem;
-            list-style-type: none;
-        }
-
-        .guidelines-sublist li {
-            margin-bottom: 0.35rem;
-        }
-
-        .guidelines-sublist .sublist-note {
-            margin-top: 0.3rem;
-            font-size: 0.85em;
-            color: #991b2b;
-        }
-
-        /* OK・NGバッジ */
-        .tag-ok, .tag-ng {
-            display: inline-block;
-            padding: 1px 8px;
-            margin-right: 6px;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: bold;
-            letter-spacing: 0.05em;
-            vertical-align: middle;
-        }
-
-        .tag-ok {
-            background-color: #2b5b84; 
-            color: #ffffff;            
-            border: 1px solid #2b5b84;
-        }
-
-        .tag-ng {
-            background-color: #c93b4b; 
-            color: #ffffff;            
-            border: 1px solid #c93b4b;
-        }
-
-        .guidelines-list a {
-            color: #2b5b84;
-            font-weight: bold;
-            text-decoration: underline;
-        }
-
-        /* 同意ボタンの強調 */
-        #btn_agree {
-            padding: 14px 36px;
-            font-weight: bold;
-            letter-spacing: 0.05em;
-            box-shadow: 0 2px 6px rgba(43, 91, 132, 0.3);
-        }
-
-        /* 最下部の注意書きフッター */
-        .footer-disclaimer {
-            margin-top: 28px;
-            padding-top: 16px;
-            border-top: 1px solid #d0d7de;
-            font-size: 0.78rem;
-            line-height: 1.6;
-            color: #777777;
-            text-align: left;
-        }
-    </style>
 </head>
 <body>
 <div class="container">
@@ -158,24 +46,19 @@
     </div>
 </div>
 
+<script src="common.js"></script>
 <script>
-    // ==========================================
-    // セッション・カウント管理処理
-    // ==========================================
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('mode') !== null) {
         sessionStorage.setItem('is_admin', 'false');
     }
 
     document.getElementById('btn_agree').addEventListener('click', function() {
-        // sessionStorageにp_ctが存在しない場合のみ初期値 '1' をセット
         if (!sessionStorage.getItem('p_ct')) {
             sessionStorage.setItem('p_ct', '1');
         }
         window.location.href = 'step2.html';
     });
 </script>
-
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a2d1d1fedb444d269106c064b1cccc3a"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

@@ -10,7 +10,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c&family=Noto+Sans+JP&family=Shippori+Mincho&family=Yusei+Magic&family=Zen+Kurenaido&display=swap
 " rel="stylesheet">
-
     <style>
         /* ラジオボタン選択グループ（テンプレート・フォント共通） */
         .selector-group {
@@ -158,17 +157,11 @@
             transform: scale(1.06);
         }
 
-
-        /* カプラノススメ画像作成ボタン */
+        /* カプラノススメ画像作成ボタンの余白・太字調整 */
         #btn_create_image:not(:disabled) {
-            background-color: #065fd4;
             font-weight: bold;
             padding: 14px 32px;
         }
-        #btn_create_image:hover:not(:disabled) {
-            background-color: #0448a3;
-        }
-
 
         /* PC用：メッセージエリア */
         #pc_save_area {
@@ -200,66 +193,10 @@
             display: block;
             border-radius: 6px;
             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
-            -webkit-touch-callout: default; /* iPhoneの長押しメニューを確実に有効化 */
+            -webkit-touch-callout: default;
         }
 
-
-        .guidelines-share {
-            padding: 12px 16px;
-            background-color: #ffffff;
-            border: 1px solid #d5d1e0;
-            border-radius: 6px;
-            text-align: center;
-            font-weight: bold;
-            color: #555555;
-        }
-
-        .hashtag {
-            display: inline ;
-            visibility: visible ;
-            opacity: 1 ;
-            color: #2b5b84 ;
-            font-size: 1.05em ;
-            text-decoration: underline ;
-        }
-        .hashtag:hover {
-            opacity: 0.75;
-        }
-
-
-
-
-        /* ボタンエリアの横並び調整 */
-        .btn-area-row {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-top: 30px;
-            flex-wrap: wrap;
-        }
-
-        /* TOPへ戻るボタンの強調 */
-        #btn_top {
-            padding: 14px 36px;
-            font-weight: bold;
-            letter-spacing: 0.05em;
-            box-shadow: 0 2px 6px rgba(43, 91, 132, 0.3);
-        }
-
-        textarea {
-            width: 100%;
-            padding: 10px;
-            margin: 8px 0 20px 0;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            box-sizing: border-box;
-            color: #666666;
-            font-size: 1em;
-            font-family: inherit;
-            resize: vertical;
-        }
-
-        /* キャンバスプレビュー表示枠（実寸1200x675を枠幅に合わせて縮小表示） */
+        /* キャンバスプレビュー表示枠 */
         .canvas-wrapper {
             width: 100%;
             margin: 15px 0 25px 0;
@@ -273,8 +210,8 @@
             height: auto;
             display: block;
         }
-
     </style>
+
 </head>
 <body>
 <div class="container">
@@ -397,6 +334,7 @@
     </div>
 </div>
 
+<script src="common.js"></script>
 <script>
     // ==========================================
     // 1. 遷移チェックと初期データの読み込み
@@ -430,11 +368,9 @@
     let p_ct = 1;
 
     if (!isAdmin && !isFromStep2) {
-   
-     btnReflectThumb.disabled = true;
+        btnReflectThumb.disabled = true;
         btnCreateImage.disabled = true;
         document.getElementById('warning_msg').style.display = 'block';
-        //anotherArea.style.display = 'none';
         document.getElementById('btn_another').disabled = true;
     } else {
         const p_title = sessionStorage.getItem('p_title') || '';
@@ -446,8 +382,8 @@
     }
 
     function updateCounters() {
-        titleCount.textContent = `${viewTitle.value.length} / 100`;
-        commentCount.textContent = `${inputComment.value.length} / 300`;
+        titleCount.textContent = viewTitle.value.length + ' / 100';
+        commentCount.textContent = inputComment.value.length + ' / 300';
     }
     updateCounters();
 
@@ -526,16 +462,14 @@
         if (p_ch) {
             ctx.font = 'bold 12px "Noto Sans JP",  "Osaka-Mono", "MS Gothic", monospace';
             ctx.textAlign = 'right';
-            ctx.fillText(`画像引用元YouTube：${p_ch}`, 1120, 652 ,675);
+            ctx.fillText('画像引用元YouTube：' + p_ch, 1120, 652, 675);
             ctx.textAlign = 'left';
         }
 
         // 5. 左下にジャンルピクトグラムを描画（選択中の文字色：白 ＝ 3：7）
         if (selectedIconId && selectedIconId !== 'none') {
-            // 選択中の文字色を取得（デフォルトは青 #0056b3）
             const selectedColor = document.querySelector('#comment_color_palette .color-swatch.active')?.dataset.color || '#0056b3';
 
-            // 白(#ffffff)と選択色をブレンドする関数（ratio = 0.30 で 色3：白7）
             function mixWithWhite(hex, ratio) {
                 const r = parseInt(hex.slice(1, 3), 16);
                 const g = parseInt(hex.slice(3, 5), 16);
@@ -545,13 +479,11 @@
                 const mixedG = Math.round(255 * (1 - ratio) + g * ratio);
                 const mixedB = Math.round(255 * (1 - ratio) + b * ratio);
 
-                return `rgb(${mixedR}, ${mixedG}, ${mixedB})`;
+                return 'rgb(' + mixedR + ', ' + mixedG + ', ' + mixedB + ')';
             }
 
-            // 色：白 ＝ 3：7 のパステルカラーを生成
             const iconColor = mixWithWhite(selectedColor, 0.30);
 
-            // 合成モード（白抜き）が背景画像を消さないよう、一時キャンバスに描いてから貼り付け
             const iconSize = 68;
             const tempCanvas = document.createElement('canvas');
             tempCanvas.width = iconSize;
@@ -560,8 +492,8 @@
 
             drawPictogram(tempCtx, selectedIconId, 0, 0, iconSize, iconColor);
 
-            const iconX = 30;                  // 左端からの距離を30に調整
-            const iconY = 675 - iconSize - 24; // 下端からの距離
+            const iconX = 30;
+            const iconY = 675 - iconSize - 24;
             ctx.drawImage(tempCanvas, iconX, iconY);
         }
 
@@ -570,10 +502,9 @@
             const selectedFont = document.querySelector('input[name="comment_font"]:checked')?.value || "'Noto Sans JP', monospace";
             const selectedColor = document.querySelector('#comment_color_palette .color-swatch.active')?.dataset.color || '#0056b3';
             ctx.fillStyle = selectedColor;
-            ctx.font = `bold 20px ${selectedFont}, "Osaka-Mono", "MS Gothic", monospace`;
+            ctx.font = 'bold 20px ' + selectedFont + ', "Osaka-Mono", "MS Gothic", monospace';
             drawWrappedText(ctx, inputComment.value, 68, 220, 450, 26, 16);
         }
-
     }
 
     function drawWrappedText(context, text, x, y, maxWidth, lineHeight, maxLines) {
@@ -605,7 +536,6 @@
             if (lineCount >= maxLines) return;
         }
     }
-
     // 初期背景の読み込みと、全Webフォントの事前読み込み（プリロード）
     const checkedRadio = document.querySelector('input[name="bg_template"]:checked');
     if (checkedRadio) {
@@ -639,7 +569,7 @@
 
     document.querySelectorAll('input[name="comment_font"]').forEach(radio => {
         radio.addEventListener('change', function() {
-            document.fonts.load(`22px ${this.value}`).then(() => {
+            document.fonts.load('22px ' + this.value).then(() => {
                 renderCanvas();
             });
         });
@@ -705,11 +635,6 @@
         { id: 'horror',     label: 'ホラー' }
     ];
 
-    // 一旦保留
-    //    { id: 'cooking',    label: '料理' },
-    //    { id: 'mask',       label: '仮面' }
-
-
     let selectedIconId = 'none';
     const iconPalette = document.getElementById('icon_palette');
 
@@ -727,30 +652,21 @@
 
         switch (type) {
             case 'game': {
-                // 2. ゲーム
                 targetCtx.beginPath();
                 targetCtx.moveTo(50, 29);
-                // 右側の上部カーブ〜右肩〜右グリップ外周
                 targetCtx.bezierCurveTo(60, 17, 79, 17, 87, 35);
                 targetCtx.bezierCurveTo(95, 52, 96, 73, 86, 81);
                 targetCtx.bezierCurveTo(78, 86, 71, 79, 64, 68);
-                // 中央下部のアーチ
                 targetCtx.quadraticCurveTo(50, 62, 36, 68);
-                // 左グリップ外周〜左肩〜左側の上部カーブ
                 targetCtx.bezierCurveTo(29, 79, 22, 86, 14, 81);
                 targetCtx.bezierCurveTo(4, 73, 5, 52, 13, 35);
                 targetCtx.bezierCurveTo(21, 17, 40, 17, 50, 29);
                 targetCtx.closePath();
                 targetCtx.fill();
 
-                // 左の十字キー・右の4ボタン（透明抜き）
                 targetCtx.globalCompositeOperation = 'destination-out';
-
-                // 左側の十字キー
                 targetCtx.fillRect(27, 36, 7, 22);
                 targetCtx.fillRect(19.5, 43.5, 22, 7);
-
-                // 右側の4ボタン（上下左右のひし形配置）
                 const btnCoords = [
                     [69, 37], // 上
                     [78, 46], // 右
@@ -767,7 +683,6 @@
             }
 
             case 'collab': {
-                // 3. コラボ
                 targetCtx.lineWidth = 6;
                 targetCtx.beginPath();
                 targetCtx.ellipse(64, 38, 26, 20, 0, 0, Math.PI * 2);
@@ -796,7 +711,6 @@
             }
 
             case 'utamita': {
-                // 4. 歌みた
                 targetCtx.lineWidth = 5.5;
                 targetCtx.beginPath();
                 targetCtx.moveTo(27, 68);
@@ -804,30 +718,23 @@
                 targetCtx.bezierCurveTo(52, 74, 66, 81, 61, 90);
                 targetCtx.stroke();
 
-                // マイク本体を45度傾けて描画
                 targetCtx.save();
                 targetCtx.translate(54, 41);
                 targetCtx.rotate(Math.PI / 4);
 
-                // 持ち手とコードの境界に細い隙間（透明抜き）を入れて区切る
                 targetCtx.globalCompositeOperation = 'destination-out';
                 targetCtx.fillRect(-10, 35.5, 20, 3);
                 targetCtx.globalCompositeOperation = 'source-over';
 
-                // マイクヘッド（丸いグリル）
                 targetCtx.beginPath();
                 targetCtx.arc(0, -18, 17, 0, Math.PI * 2);
                 targetCtx.fill();
 
-                // グリル中央のリング溝（透明抜き）
                 targetCtx.globalCompositeOperation = 'destination-out';
                 targetCtx.fillRect(-19, -20, 38, 4.5);
-
-                // ヘッドと持ち手の境界線（透明抜き）
                 targetCtx.fillRect(-19, -4, 38, 3.5);
                 targetCtx.globalCompositeOperation = 'source-over';
 
-                // グリップ（持ち手：下に向かって少し細くなる台形）
                 targetCtx.beginPath();
                 targetCtx.moveTo(-11, -0.5);
                 targetCtx.lineTo(11, -0.5);
@@ -836,18 +743,14 @@
                 targetCtx.closePath();
                 targetCtx.fill();
 
-                // 持ち手中央の電源スイッチ（透明抜き）
                 targetCtx.globalCompositeOperation = 'destination-out';
                 targetCtx.beginPath();
                 targetCtx.roundRect(-2.5, 9, 5, 11, 2.5);
                 targetCtx.fill();
-
                 targetCtx.restore();
                 break;
             }
             case 'fighting': {
-                // 5. 格ゲー（指の角丸加工＆親指から手首へ流れるラインを強調した握り拳）
-                // 1. 外周シルエット全体を塗りつぶし（指先の角をほんのり丸めた太線ベース）
                 targetCtx.beginPath();
                 targetCtx.moveTo(22, 16);
                 targetCtx.quadraticCurveTo(22, 13, 25, 13);
@@ -877,10 +780,8 @@
                 targetCtx.closePath();
                 targetCtx.fill();
 
-                // 2. 内側の白い面を透明抜き（destination-out）で抜く
                 targetCtx.globalCompositeOperation = 'destination-out';
 
-                // 人差し指（角をほんのり丸める）
                 targetCtx.beginPath();
                 targetCtx.moveTo(26, 19);
                 targetCtx.quadraticCurveTo(26, 17, 28, 17);
@@ -891,7 +792,6 @@
                 targetCtx.closePath();
                 targetCtx.fill();
 
-                // 中指（角をほんのり丸める）
                 targetCtx.beginPath();
                 targetCtx.moveTo(40, 14);
                 targetCtx.quadraticCurveTo(40, 12, 42, 12);
@@ -902,7 +802,6 @@
                 targetCtx.closePath();
                 targetCtx.fill();
 
-                // 薬指（角をほんのり丸める）
                 targetCtx.beginPath();
                 targetCtx.moveTo(54, 20);
                 targetCtx.quadraticCurveTo(54, 18, 56, 18);
@@ -916,7 +815,6 @@
                 targetCtx.closePath();
                 targetCtx.fill();
 
-                // 小指（角をほんのり丸める）
                 targetCtx.beginPath();
                 targetCtx.moveTo(67, 28);
                 targetCtx.quadraticCurveTo(67, 26, 69, 26.5);
@@ -929,33 +827,26 @@
                 targetCtx.closePath();
                 targetCtx.fill();
 
-                // 親指・手のひら・手首を一続きで白抜き
                 targetCtx.beginPath();
                 targetCtx.moveTo(24, 36);
-                // 親指の上縁
                 targetCtx.lineTo(47, 29);
                 targetCtx.quadraticCurveTo(51, 28, 51, 33);
                 targetCtx.quadraticCurveTo(51, 38, 44, 40);
                 targetCtx.lineTo(38, 41.5);
-                // 影を控えめに抑えつつ、親指から手首方向へ流れる美しいカーブ線を強調
                 targetCtx.quadraticCurveTo(46, 47, 49, 61);
                 targetCtx.lineTo(51.5, 60.5);
                 targetCtx.quadraticCurveTo(49, 48, 43, 42);
-                // 親指右下の影は最小限の自然な三角にとどめる
                 targetCtx.lineTo(52, 43);
                 targetCtx.lineTo(64, 48);
                 targetCtx.lineTo(74, 51);
                 targetCtx.lineTo(65, 65);
-                // 手首右側の三角の切れ込み
                 targetCtx.lineTo(56, 67.5);
                 targetCtx.lineTo(65, 70);
                 targetCtx.lineTo(65, 89);
-                // 手首下端から上へ伸びる中央の縦線
                 targetCtx.lineTo(50.5, 89);
                 targetCtx.lineTo(49, 73);
                 targetCtx.lineTo(47.5, 89);
                 targetCtx.lineTo(36, 89);
-                // 手首左側の三角の切れ込み
                 targetCtx.lineTo(36, 70);
                 targetCtx.lineTo(45, 67.5);
                 targetCtx.lineTo(36, 65);
@@ -966,7 +857,6 @@
                 break;
             }
             case 'tournament': {
-                // 6. 大会（優勝カップ・トロフィー）
                 targetCtx.beginPath();
                 targetCtx.moveTo(28, 16);
                 targetCtx.lineTo(72, 16);
@@ -995,7 +885,6 @@
             }
 
             case 'chat': {
-                // 7. 雑談（フキダシの中に「・・・」）
                 targetCtx.beginPath();
                 targetCtx.ellipse(50, 46, 38, 28, 0, 0, Math.PI * 2);
                 targetCtx.fill();
@@ -1015,29 +904,21 @@
             }
 
             case 'horror': {
-                // 8. ホラー（見本画像準拠：困り顔の愛嬌あるゴースト）
                 targetCtx.beginPath();
-                // 頭頂部〜右側の輪郭
                 targetCtx.moveTo(42, 12);
                 targetCtx.bezierCurveTo(66, 11, 80, 29, 77, 52);
-                // 右下のくるんと上向きに跳ねるしっぽ
                 targetCtx.bezierCurveTo(75, 67, 79, 75, 84, 75);
                 targetCtx.bezierCurveTo(87, 75, 86, 71, 88, 69);
                 targetCtx.bezierCurveTo(91, 74, 87, 83, 78, 84);
-                // 底面の丸いカーブ
                 targetCtx.bezierCurveTo(61, 87, 36, 84, 24, 66);
-                // 左下にぴょこんと突き出た左手
                 targetCtx.bezierCurveTo(15, 66, 7, 63, 5, 61);
                 targetCtx.bezierCurveTo(9, 59, 15, 59, 18, 59);
-                // 左側の輪郭〜頭頂部へ戻る
                 targetCtx.bezierCurveTo(10, 41, 18, 13, 42, 12);
                 targetCtx.closePath();
                 targetCtx.fill();
 
-                // 内側の表情と右腕（透明抜き）
                 targetCtx.globalCompositeOperation = 'destination-out';
 
-                // 左目（八の字に垂れた雫型）
                 targetCtx.beginPath();
                 targetCtx.moveTo(29, 27);
                 targetCtx.bezierCurveTo(33, 27, 33, 38, 29, 43);
@@ -1046,7 +927,6 @@
                 targetCtx.closePath();
                 targetCtx.fill();
 
-                // 右目（右下がりに垂れた豆型）
                 targetCtx.beginPath();
                 targetCtx.moveTo(47, 23);
                 targetCtx.bezierCurveTo(51, 23, 52, 27, 57, 28);
@@ -1056,7 +936,6 @@
                 targetCtx.closePath();
                 targetCtx.fill();
 
-                // 口（への字の困り口）
                 targetCtx.beginPath();
                 targetCtx.moveTo(34, 46);
                 targetCtx.quadraticCurveTo(41, 38, 51, 43);
@@ -1067,7 +946,6 @@
                 targetCtx.closePath();
                 targetCtx.fill();
 
-                // お腹に添えた右腕（「＜」の字の白抜きライン）
                 targetCtx.lineWidth = 3.2;
                 targetCtx.beginPath();
                 targetCtx.moveTo(62, 52);
@@ -1081,7 +959,6 @@
 
         targetCtx.restore();
     }
-
     // スウォッチボタンを自動生成
     pictogramList.forEach(item => {
         const btn = document.createElement('button');
@@ -1125,7 +1002,6 @@
     // ==========================================
     // 4. 「カプラノススメ画像を作成！（PNG画像）」ボタン
     // ==========================================
-    // スマホ・タブレット判定（iPadOS 13以降のPCモード表示にも対応）
     function isMobileOrTablet() {
         const ua = navigator.userAgent;
         const isMobileUA = /iPhone|iPad|iPod|Android/i.test(ua);
@@ -1133,13 +1009,12 @@
         return isMobileUA || isIPadOS;
     }
 
-        btnCreateImage.addEventListener('click', function() {
+    btnCreateImage.addEventListener('click', function() {
         const isTitleEmpty = viewTitle.value.trim() === '';
         const isCommentEmpty = inputComment.value.trim() === '';
         const mobileSaveArea = document.getElementById('mobile_save_area');
         const pcSaveArea = document.getElementById('pc_save_area');
 
-        // 一旦エラー表示をリセット
         errorTitle.style.display = 'none';
         viewTitle.classList.remove('input-error');
         errorComment.style.display = 'none';
@@ -1159,7 +1034,6 @@
 
             alert('未入力があるよ！\n\n赤枠の項目を入力してください。');
 
-            // アラートを閉じたあと、未入力の項目（タイトル優先）へ自動フォーカス
             if (isTitleEmpty) {
                 viewTitle.focus();
             } else {
@@ -1168,36 +1042,25 @@
             return;
         }
 
-        const now = new Date();
-        const ts = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
-        const fileName = `カプラノススメ_${ts}.png`;
+        // 共通関数でタイムスタンプを生成
+        const fileName = 'カプラノススメ_' + getFormattedTimestamp(true) + '.png';
 
         try {
             if (isMobileOrTablet()) {
-                // 【スマホ・タブレットの場合】PNGのDataURLを生成して<img>に表示（長押し保存用）
                 const dataUrl = canvas.toDataURL('image/png');
                 const generatedImage = document.getElementById('generated_image');
 
                 generatedImage.src = dataUrl;
                 mobileSaveArea.style.display = 'block';
-
-                // 表示された画像の位置までスムーズにスクロール
                 mobileSaveArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
             } else {
-                // 【PCの場合】これまで通りPNGファイルを直接ダウンロード
+                // 共通関数でPNGダウンロードを実行
                 canvas.toBlob(function(blob) {
                     if (!blob) {
                         alert('PNG画像の生成に失敗しました。');
                         return;
                     }
-                    const url = URL.createObjectURL(blob);
-                    const link = document.createElement('a');
-                    link.href = url;
-                    link.download = fileName;
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                    URL.revokeObjectURL(url);
+                    triggerDownload(blob, fileName);
                 }, 'image/png');
                 pcSaveArea.style.display = 'block';
             }
@@ -1229,34 +1092,12 @@
     });
 
     // ==========================================
-    // 6. その他のボタンとかリンクとか
+    // 6. X（旧Twitter）シェアリンク設定（共通関数を使用）
     // ==========================================
-    document.getElementById('btn_top').addEventListener('click', function() {
-        window.location.href = 'index.html';
-    });
-
-    // ==========================================
-    // X（旧Twitter）シェアリンク設定
-    // ==========================================
-    const hashtagName = 'カプラノススメ';
-    const shareXBtn = document.getElementById('share_x_btn');
-    
-    if (shareXBtn) {
-        // 画面上の表示テキストに「#」をつけてセット
-        shareXBtn.textContent = `#${hashtagName}`;
-    
-        // クリック時に日本語をURLエンコードしてXの投稿画面を開く
-        shareXBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            const encodedTag = encodeURIComponent(hashtagName);
-            const shareUrl = 'https://x.com' + '/intent/tweet?hashtags=' + encodedTag;
-            window.open(shareUrl, '_blank', 'noopener,noreferrer');
-        });
-    }
-
+    setupXHashtagLink('share_x_btn', 'tweet');
 
 </script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "a2d1d1fedb444d269106c064b1cccc3a"}'></script><!-- End Cloudflare Web Analytics -->
-    
+
+
 </body>
 </html>
