@@ -87,11 +87,48 @@ function setupXHashtagLink(elementId, mode = 'search') {
     });
 }
 
+
 // ページ読み込み時に自動設定
 document.addEventListener('DOMContentLoaded', function() {
     bindTopButtons();
     setupXHashtagLink('show_x_btn', 'search');
     setupXHashtagLink('show_x_btn2', 'search');
     setupXHashtagLink('share_x_btn', 'tweet');
+    showInAppBrowserWarning();
 });
+
+// アプリ内ブラウザの警告表示
+function showInAppBrowserWarning() {
+    const ua = navigator.userAgent.toLowerCase();
+
+    // 判定したいアプリ内ブラウザのキーワード
+    const inAppKeywords = ['line', 'twitter', 'instagram', 'fbav', 'fban', 'tiktok', 'yjapp'];
+    const isInAppBrowser = inAppKeywords.some(keyword => ua.includes(keyword));
+    const pOpenMobile = document.getElementById('warning_open_mobile');
+
+    if (isInAppBrowser) {
+        const warningBanner = document.createElement('div');
+        warningBanner.id = 'inapp-warning';
+        warningBanner.style.cssText = `
+            background: #fff3cd;
+            color: #856404;
+            padding: 12px 16px;
+            text-align: center;
+            font-size: 14px;
+            line-height: 1.5;
+            border-bottom: 1px solid #ffeeba;
+            position: relative;
+            z-index: 9999;
+        `;
+        warningBanner.innerHTML = '現在アプリ内ブラウザで表示しています。一部機能が正しく動作しないため、メニューから<strong>「Safari / Chrome（外部ブラウザ）で開く」</strong>を選択してください。';
+
+        // bodyの一番上に挿入
+        document.body.insertBefore(warningBanner, document.body.firstChild);
+
+        if (pOpenMobile){
+            pOpenMobile.style.display = 'block';
+        }
+    }
+}
+
 
