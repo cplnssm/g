@@ -279,4 +279,14 @@ textarea {
         border-radius: 0;          /* 画面端の角丸をなくす */
         box-shadow: none;          /* 外枠の影を消して背景と一体化 */
     }
+
+    /* タイトル・コメント・URL入力欄をスマホでタップしやすく見やすくする */
+    input[type="text"],
+    textarea {
+        font-size: 16px;      /* iPhoneの勝手な画面ズームを防止*/
+        line-height: 1.6;     /* 行間を広げて改行を見やすく */
+        padding: 12px 14px;
+        color: #222222;
+    }
 }
+
