@@ -581,6 +581,8 @@
         }
 
         // 6. （最後に描画）説明・オススメコメント（マジック以外はbold、マジックのみ標準ウェイト）
+        let isCommentOverflow = false; // 17行以上（表示オーバー）判定フラグ
+
         if (inputComment.value) {
             const checkedFontRadio = document.querySelector('input[name="comment_font"]:checked');
             const selectedFont = checkedFontRadio?.value || "'Noto Sans JP', monospace";
@@ -597,7 +599,7 @@
             const boxHeight = 416;    // 縦中央揃え時の枠高さ（26px × 16行分）
             const topAlignedY = 220;  // 上詰め基準Y座標
 
-            // 大きいフォントから順に試して、枠内の行数に収まるサイズを選ぶ
+            // 大きいフォントから順に試して、枠内の行数に収まるサイズを選ぶ（一律最大16行）
             const commentPresets = [
                 { fontSize: 30, lineHeight: 38, maxLines: 5 },  // 少なめ（5行以内）なら大きく（30px）
                 { fontSize: 26, lineHeight: 33, maxLines: 9 },  // やや短め（9行以内）なら大きめ（26px）
@@ -617,6 +619,8 @@
                     break;
                 }
                 if (preset === commentPresets[commentPresets.length - 1]) {
+                    // 16行を超えた（17行以上になった）場合
+                    isCommentOverflow = true;
                     wrappedLines = lines.slice(0, preset.maxLines);
                 }
             }
@@ -639,7 +643,7 @@
                 }
             }
 
-            if (len <= 180) {
+            if (len <= 180 && wrappedLines.length <= 16) {
                 // 180文字以内：現在の中央表示位置から「－1行分」上へ調整
                 ctx.textBaseline = 'middle';
                 const totalTextHeight = wrappedLines.length * chosen.lineHeight;
@@ -661,10 +665,41 @@
             }
         }
 
+        // 17行以上になったら警告文を表示し、「PNG画像作成ボタン」をグレーアウトする
+        updateCommentOverflowState(isCommentOverflow);
 
 
 
 
+    }
+
+    // コメント行数オーバー時の警告文＆作成ボタン無効化制御（一律16行まで）
+    let defaultErrorCommentText = null;
+
+    function updateCommentOverflowState(isOverflow) {
+        const errEl = document.getElementById('error_comment');
+        if (!errEl) return;
+
+        if (defaultErrorCommentText === null) {
+            defaultErrorCommentText = errEl.textContent || '説明・オススメコメントを入力してください。';
+        }
+
+        // 遷移エラー（直接アクセス時や10回上限到達時）で既に無効化されている場合は触らない
+        const isAccessBlocked = !isAdmin && (!isFromStep2 && document.getElementById('warning_msg').style.display === 'block');
+        if (isAccessBlocked) return;
+
+        if (isOverflow) {
+            errEl.textContent = '※表示できる行数（16行）を超えています。改行や文字数を減らしてください。';
+            errEl.style.display = 'block';
+            inputComment.classList.add('input-error');
+            btnCreateImage.disabled = true;
+        } else {
+            // オーバー解消時：元のエラー文言に戻して非表示にし、ボタンを有効化
+            errEl.textContent = defaultErrorCommentText;
+            errEl.style.display = 'none';
+            inputComment.classList.remove('input-error');
+            btnCreateImage.disabled = false;
+        }
     }
 
     function drawWrappedText(context, text, x, y, maxWidth, lineHeight, maxLines) {
@@ -766,12 +801,22 @@
     document.querySelectorAll('input[name="comment_font"]').forEach(radio => {
         radio.addEventListener('change', function() {
             const sizes = ['30px', '26px', '23px', '20px'];
-            Promise.all(sizes.map(s => document.fonts.load(`${s} ${this.value}`)))
+            const loadPromises = [];
+            sizes.forEach(s => {
+                loadPromises.push(document.fonts.load(`bold ${s} ${this.value}`));
+                loadPromises.push(document.fonts.load(`${s} ${this.value}`));
+            });
+
+            Promise.all(loadPromises)
                 .then(() => {
+                    renderCanvas();
+                })
+                .catch(() => {
                     renderCanvas();
                 });
         });
     });
+
 
     const errorTitle = document.getElementById('error_title');
     const errorComment = document.getElementById('error_comment');
